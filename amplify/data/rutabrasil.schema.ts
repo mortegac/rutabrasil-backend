@@ -163,6 +163,50 @@ const schema = a.schema({
   // Contenido — Presupuestos
   // ─────────────────────────────────────────────
 
+  // ─────────────────────────────────────────────
+  // Planner público — viajes creados en /planner
+  // ─────────────────────────────────────────────
+  // Un registro por viaje generado en el wizard público (anónimo, via API key).
+  // Captura: pasos del formulario, perfil del viajero y resultados calculados.
+
+  PlannerTrip: a
+    .model({
+      // Perfil del viajero (pasos 3, 7 y 8 del wizard)
+      nombre: a.string(),
+      email: a.string(),
+      prefijo: a.string(),
+      telefono: a.string(),
+      consent: a.boolean(),
+      marketing: a.boolean(),
+      // Selecciones del formulario (pasos 1-6)
+      paisOrigen: a.string(),
+      destino: a.string().required(),
+      dias: a.integer().required(),
+      fechaInicio: a.string(),
+      adultos: a.integer(),
+      ninos: a.integer(),
+      // JSON array: ["Playas","Aventura",…]
+      interesesJson: a.string(),
+      ritmo: a.string(),
+      nivelPresupuesto: a.string(),
+      // Tarifas de presupuesto y total calculado (BRL)
+      hotelNoche: a.float(),
+      comidaDia: a.float(),
+      transporteDia: a.float(),
+      imprevistosPct: a.float(),
+      presupuestoTotalBRL: a.float(),
+      // Resultados: [{dia:1, tema:"...", actividades:[{title,time,cost,note}]}]
+      itinerarioJson: a.string(),
+      // Identificador anónimo del navegador + origen del registro
+      clientId: a.string(),
+      source: a.string(),
+    })
+    .authorization((allow) => [
+      allow.publicApiKey().to(["create"]),
+      allow.groups(["ADMIN"]),
+      allow.groups(["PARTNER"]).to(["read"]),
+    ]),
+
   PresupuestoItem: a
     .model({
       destinoId: a.id().required(),
