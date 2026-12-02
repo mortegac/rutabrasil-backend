@@ -207,6 +207,41 @@ const schema = a.schema({
       allow.groups(["PARTNER"]).to(["read"]),
     ]),
 
+  // ─────────────────────────────────────────────
+  // Viaje compartido — "mi viaje completo" público
+  // ─────────────────────────────────────────────
+  // Snapshot completo de un viaje del planner para compartir por URL
+  // (/viaje/<hash>, hash = base64url del id). SIN datos personales:
+  // nunca incluir nombre/email/teléfono. Lectura pública vía API key
+  // para regenerar la ruta simplificada y la versión detallada.
+
+  SharedTrip: a
+    .model({
+      destino: a.string().required(),
+      dias: a.integer().required(),
+      paisOrigen: a.string(),
+      fechaInicio: a.string(),
+      adultos: a.integer(),
+      ninos: a.integer(),
+      // JSON array: ["Playas","Aventura",…]
+      interesesJson: a.string(),
+      ritmo: a.string(),
+      nivelPresupuesto: a.string(),
+      hotelNoche: a.float(),
+      comidaDia: a.float(),
+      transporteDia: a.float(),
+      imprevistosPct: a.float(),
+      presupuestoTotalBRL: a.float(),
+      // Itinerario completo: [{dia, tema, actividades:[{title,time,cost,note}]}]
+      itinerarioJson: a.string().required(),
+      source: a.string(),
+    })
+    .authorization((allow) => [
+      allow.publicApiKey().to(["create", "read"]),
+      allow.groups(["ADMIN"]),
+      allow.groups(["PARTNER"]).to(["read"]),
+    ]),
+
   PresupuestoItem: a
     .model({
       destinoId: a.id().required(),
